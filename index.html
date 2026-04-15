@@ -186,6 +186,16 @@
   <script>
     const STORAGE_KEY = 'parked_floor';
     const TIME_KEY    = 'parked_time';
+    const BIN_ID      = '69defb1636566621a8b49572';
+    const BIN_KEY     = '$2a$10$jPykIq4SbqPxeY5ddxBfUu9V8JyTZwjeNSNXu5QJVlwEQGR3ur8O6';
+
+    function syncToBin(floor, time) {
+      fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': BIN_KEY },
+        body: JSON.stringify({ floor, time })
+      }).catch(() => {});
+    }
 
     // Match floor → color from CSS
     const floorColors = {
@@ -234,6 +244,7 @@
         const now   = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, floor);
         localStorage.setItem(TIME_KEY, now);
+        syncToBin(floor, now);
         showSaved(floor, now);
       });
     });
@@ -241,6 +252,7 @@
     clearBtn.addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIME_KEY);
+      syncToBin(null, null);
       showSelect();
     });
 
