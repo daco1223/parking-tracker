@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Where I Parked" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Where I Parked</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ── SELECT SCREEN ── */
+    #select-screen h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 28px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .floor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .floor-btn {
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .floor-btn:active {
+      transform: scale(0.91);
+      filter: brightness(1.2);
+    }
+
+    /* One distinct color per floor */
+    [data-floor="2"]  { background: #ef4444; } /* red     */
+    [data-floor="3"]  { background: #f97316; } /* orange  */
+    [data-floor="4"]  { background: #eab308; } /* yellow  */
+    [data-floor="5"]  { background: #22c55e; } /* green   */
+    [data-floor="6"]  { background: #14b8a6; } /* teal    */
+    [data-floor="7"]  { background: #3b82f6; } /* blue    */
+    [data-floor="8"]  { background: #8b5cf6; } /* purple  */
+    [data-floor="9"]  { background: #ec4899; } /* pink    */
+    [data-floor="10"] { background: #f43f5e; font-size: 1.6rem; } /* rose */
+
+    /* ── SAVED SCREEN ── */
+    #saved-screen .label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    #saved-screen .floor-display {
+      font-size: clamp(6rem, 30vw, 10rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      /* color set dynamically via JS */
+    }
+
+    #saved-screen .floor-word {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+
+    #saved-screen .timestamp {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 44px;
+    }
+
+    .clear-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 16px 36px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.1s;
+    }
+
+    .clear-btn:active {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+      transform: scale(0.96);
+    }
+
+    .change-btn {
+      background: transparent;
+      border: none;
+      color: #475569;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 12px 24px;
+      cursor: pointer;
+      margin-top: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floor selection screen -->
+  <div id="select-screen" class="screen active">
+    <h1>Which floor did you park on?</h1>
+    <div class="floor-grid">
+      <button class="floor-btn" data-floor="2">2</button>
+      <button class="floor-btn" data-floor="3">3</button>
+      <button class="floor-btn" data-floor="4">4</button>
+      <button class="floor-btn" data-floor="5">5</button>
+      <button class="floor-btn" data-floor="6">6</button>
+      <button class="floor-btn" data-floor="7">7</button>
+      <button class="floor-btn" data-floor="8">8</button>
+      <button class="floor-btn" data-floor="9">9</button>
+      <button class="floor-btn" data-floor="10">10</button>
+    </div>
+  </div>
+
+  <!-- Saved floor screen -->
+  <div id="saved-screen" class="screen">
+    <div class="label">You parked on</div>
+    <div class="floor-display" id="floor-number"></div>
+    <div class="floor-word">FLOOR</div>
+    <div class="timestamp" id="saved-time"></div>
+    <button class="clear-btn" id="clear-btn">Found my car!</button>
+    <button class="change-btn" id="change-btn">Change floor</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'parked_floor';
+    const TIME_KEY    = 'parked_time';
+
+    // Match floor → color from CSS
+    const floorColors = {
+      '2': '#ef4444', '3': '#f97316', '4': '#eab308',
+      '5': '#22c55e', '6': '#14b8a6', '7': '#3b82f6',
+      '8': '#8b5cf6', '9': '#ec4899', '10': '#f43f5e'
+    };
+
+    const selectScreen = document.getElementById('select-screen');
+    const savedScreen  = document.getElementById('saved-screen');
+    const floorNumber  = document.getElementById('floor-number');
+    const savedTime    = document.getElementById('saved-time');
+    const clearBtn     = document.getElementById('clear-btn');
+    const changeBtn    = document.getElementById('change-btn');
+
+    function formatTime(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString(undefined, {
+        weekday: 'short', month: 'short', day: 'numeric',
+        hour: 'numeric', minute: '2-digit'
+      });
+    }
+
+    function showSaved(floor, time) {
+      floorNumber.textContent  = floor;
+      floorNumber.style.color  = floorColors[floor] || '#f59e0b';
+      savedTime.textContent    = time ? 'Saved ' + formatTime(time) : '';
+      selectScreen.classList.remove('active');
+      savedScreen.classList.add('active');
+    }
+
+    function showSelect() {
+      savedScreen.classList.remove('active');
+      selectScreen.classList.add('active');
+    }
+
+    function init() {
+      const floor = localStorage.getItem(STORAGE_KEY);
+      const time  = localStorage.getItem(TIME_KEY);
+      if (floor) showSaved(floor, time);
+    }
+
+    document.querySelectorAll('.floor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const floor = btn.dataset.floor;
+        const now   = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, floor);
+        localStorage.setItem(TIME_KEY, now);
+        showSaved(floor, now);
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TIME_KEY);
+      showSelect();
+    });
+
+    changeBtn.addEventListener('click', showSelect);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    init();
+  </script>
+</body>
+</html>
